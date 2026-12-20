@@ -1,4 +1,4 @@
-const CACHE_NAME = "kakomon-library-v1";
+const CACHE_NAME = "kakomon-library-v2";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -31,6 +31,8 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || url.search || event.request.headers.has("authorization")) return;
 
   if (event.request.mode === "navigate") {
     event.respondWith(
