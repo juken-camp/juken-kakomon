@@ -1,7 +1,7 @@
 /* Configure only a public Supabase URL and publishable key before production. */
 (() => {
   "use strict";
-  const config = { url: "", key: "" };
+  const config = { url: "https://poazmcaftdlneizhdzpe.supabase.co", key: "sb_publishable_HJ68mQUy6lMZRrbAZU5Crg__69oQE4n" };
   const client = config.url && config.key && window.supabase ? window.supabase.createClient(config.url, config.key, { auth: { storageKey: "kakomon-member-session", flowType: "pkce", persistSession: true } }) : null;
   let session = null, initialized = !client, generation = 0;
   const notify = () => window.dispatchEvent(new Event("member-library-change"));
@@ -37,7 +37,7 @@
     loading.remove();
     if (error) { status(panel, "動画を取得できませんでした。再試行してください。"); panel.append(button("再試行", () => render(panel))); return; }
     const entries = (data || []).filter(v => v.kind === "playlist" ? /^[A-Za-z0-9_-]{10,100}$/.test(v.youtube_id) : /^[A-Za-z0-9_-]{11}$/.test(v.youtube_id));
-    if (!entries.length) { status(panel, "現在掲載準備中の動画はありません。"); return; }
+    if (!entries.length) { status(panel, "現在、動画は掲載準備中です。"); return; }
     const list = el("div", "", "question-list");
     const frame = el("div", "", "video-frame");
     frame.style.margin = "16px 0";
