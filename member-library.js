@@ -22,13 +22,13 @@
     panel.replaceChildren();
     function promptPassword(message) {
       panel.replaceChildren();
-      status(panel,"教室から案内された共通パスワードを入力すると、すべての掲載動画を視聴できます。");
+      status(panel,scope ? "共通パスワードを入力すると、この解説動画をページ内で視聴できます。ほかの解説でも認証は引き継がれます。" : "教室から案内された共通パスワードを入力すると、すべての掲載動画を視聴できます。");
       const form=el("form","","login-form");
       const label=el("label","共通パスワード");
       label.htmlFor="kakomonPassword";
       const input=document.createElement("input");
       input.id="kakomonPassword"; input.type="password"; input.required=true; input.autocomplete="current-password"; input.maxLength=100;
-      const submit=el("button","解説動画を見る","view-button");
+      const submit=el("button",scope ? "パスワードで動画を表示" : "解説動画を見る","view-button");
       submit.type="submit";
       form.append(label,input,submit);
       const feedback=status(form,message||"");
@@ -59,6 +59,7 @@
     const heading = el("h3");
     const pick = entry => {
       heading.textContent = entry.title;
+      player.title = entry.title + "の解説動画";
       player.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(entry.youtube_id);
     };
     const filter = document.createElement("input");
@@ -106,6 +107,7 @@
       } else if (videoYear !== year) return false;
       if (scope.section == null) return true;
       const labels = String(v.section_label || "");
+      if (scope.section === "all") return labels === "全体";
       const numbers = Array.from(labels.matchAll(/[①-⑳]/g), match => match[0].charCodeAt(0) - 0x245f);
       if (/[〜～]/.test(labels) && numbers.length === 2) return scope.section >= numbers[0] && scope.section <= numbers[1];
       return numbers.includes(scope.section);
