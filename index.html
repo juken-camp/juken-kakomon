@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>沖縄県立高校入試 過去問・プレ入試解説ライブラリ｜JUKEN CAMP 港川教室</title>
-  <meta name="description" content="沖縄県立高校入試の過去問・プレ入試解説を、年度・教科・大問・設問別に探せる塾生向け教材ライブラリです。JUKEN CAMP 中3専門個別指導 港川教室が制作しています。">
+  <meta name="description" content="沖縄県立高校入試の過去問・プレ入試解説を、年度・教科・大問・設問別に探せる教材ライブラリです。JUKEN CAMP 中3専門個別指導 港川教室が制作しています。">
   <link rel="canonical" href="https://juken-kakomon.online/">
   <meta name="theme-color" content="#0878c9">
   <meta name="color-scheme" content="light">
@@ -27,7 +27,7 @@
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="沖縄県立高校入試 過去問解説ライブラリ">
   <meta property="og:title" content="沖縄県立高校入試 過去問・プレ入試解説ライブラリ">
-  <meta property="og:description" content="沖縄県立高校入試の過去問・プレ入試解説を、年度・教科・大問・設問別に探せる塾生向け教材ライブラリです。">
+  <meta property="og:description" content="沖縄県立高校入試の過去問・プレ入試解説を、年度・教科・大問・設問別に探せる教材ライブラリです。">
   <meta property="og:url" content="https://juken-kakomon.online/">
   <meta property="og:image" content="https://juken-kakomon.online/ogp.png">
   <meta property="og:image:secure_url" content="https://juken-kakomon.online/ogp.png">
@@ -37,7 +37,7 @@
   <meta property="og:image:alt" content="沖縄県立高校入試 過去問解説ライブラリ">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="沖縄県立高校入試 過去問・プレ入試解説ライブラリ">
-  <meta name="twitter:description" content="年度・教科・問題別に探せる塾生向け教材サイトです。">
+  <meta name="twitter:description" content="年度・教科・問題別に探せる教材サイトです。解説動画はパスワード保護です。">
   <meta name="twitter:image" content="https://juken-kakomon.online/ogp.png">
 
   <script type="application/ld+json">
@@ -46,7 +46,7 @@
     "@type": "WebSite",
     "name": "沖縄県立高校入試 過去問解説ライブラリ",
     "url": "https://juken-kakomon.online/",
-    "description": "沖縄県立高校入試の過去問・プレ入試解説を年度・教科・大問・設問別に探せる塾生向け教材サイトです。",
+    "description": "沖縄県立高校入試の過去問・プレ入試解説を年度・教科・大問・設問別に探せる教材サイトです。",
     "inLanguage": "ja",
     "publisher": {
       "@type": "EducationalOrganization",
@@ -1220,7 +1220,7 @@
         </a>
       </h1>
       <p class="operator">JUKEN CAMP 中3専門個別指導 港川教室</p>
-      <a class="login-link" href="#login" id="loginLink">ログイン</a>
+      <a class="login-link" href="#login" id="loginLink">動画を見る</a>
     </div>
   </header>
 
@@ -1238,7 +1238,7 @@
   <main id="main-content" tabindex="-1">
     <section class="intro" aria-labelledby="intro-title">
       <h2 id="intro-title">解説動画を、問題別に探す</h2>
-      <p>沖縄県立高校入試の過去問・プレ入試解説を、年度・教科・問題別に探せる塾生向け教材サイトです。</p>
+      <p>沖縄県立高校入試の過去問・プレ入試解説を、年度・教科・問題別に探せる教材サイトです。</p>
     </section>
 
     <div class="location-bar">
@@ -1256,7 +1256,7 @@
 
     <aside class="student-info" aria-labelledby="student-info-title">
       <h2 id="student-info-title">教材の利用について</h2>
-      <p>このサイトは、JUKEN CAMP 港川教室の塾生向け教材です。解説動画の視聴は塾生が対象です。利用については港川教室までお問い合わせください。</p>
+      <p>このサイトは、JUKEN CAMP 港川教室が制作した教材です。掲載中の解説動画は共通パスワードでご利用いただけます。</p>
       <a class="contact-link" href="https://www.juken-camp.online/minatogawa-class">教室へのお問い合わせ</a>
     </aside>
 
@@ -1291,9 +1291,9 @@
     <p>&copy; <span id="year"></span> JUKEN CAMP</p>
   </footer>
 
+  <script src="/member-library.js" defer></script>
   <script>
-    // 本番データへの差し替えは、主にこの DATA 部分を編集します。
-    // 各設問の videoUrl に YouTube URL を設定すると、動画枠が自動で iframe に切り替わります。
+    // Member videos are loaded from access-controlled database rows, not public source.
     const DATA = {
       kakomonYears: [
         { id: "r08", label: "令和8年度", ready: true, note: "5教科の出題内容・理社の設問解説" },
@@ -6320,6 +6320,7 @@
     function renderYears() {
       setHeading("", "");
       view.innerHTML = `
+        <div class="notice" style="margin-bottom:18px;background:var(--blue-pale);border-color:var(--line)"><h3 style="color:var(--blue-dark)">解説動画ライブラリ</h3><p>共通パスワードを入力すると、まとめて解説動画を視聴できます。</p><button class="view-button" type="button" data-member-library style="margin-top:10px">解説動画を見る</button></div>
         <section class="library-block" aria-labelledby="kakomon-heading">
           <div class="library-block-heading">
             <h3 id="kakomon-heading">過去問解説</h3>
@@ -6344,25 +6345,9 @@
     }
 
     function renderLogin() {
-      setHeading("ログイン", "塾生向け教材");
-      view.innerHTML = `<div class="login-panel">
-        <p>塾生向け教材を開くには、教室から案内されたIDとパスワードを入力してください。</p>
-        <form class="login-form" id="inlineLoginForm">
-          <label for="loginId">ID</label>
-          <input id="loginId" name="loginId" type="text" autocomplete="username" required>
-          <label for="loginPassword">パスワード</label>
-          <input id="loginPassword" name="loginPassword" type="password" autocomplete="current-password" required>
-          <button class="view-button" type="submit">ログイン</button>
-          <p class="login-help">IDやパスワードが分からない場合は、港川教室へ確認してください。</p>
-          <p class="login-status login-help" id="loginStatus" role="status" aria-live="polite" hidden></p>
-        </form>
-      </div>`;
-      document.getElementById("inlineLoginForm").addEventListener("submit", event => {
-        event.preventDefault();
-        const status = document.getElementById("loginStatus");
-        status.hidden = false;
-        status.textContent = "入力情報を確認しています。ログイン情報は港川教室から案内されたものを使用してください。";
-      });
+      setHeading("解説動画ライブラリ", "共通パスワード");
+      view.innerHTML = '<div id="member-library-panel" class="login-panel"><p role="status">会員機能を読み込んでいます…</p></div>';
+      if (window.memberLibrary) window.memberLibrary.render(document.getElementById("member-library-panel"));
     }
 
     function renderRounds() {
@@ -6411,7 +6396,7 @@
         <article class="question-row">
           <div class="question-number">${escapeHtml(question.number)}</div>
           <div><div class="question-unit">${escapeHtml(question.unit)}</div>${question.objective ? `<div class="question-meta question-aim">${escapeHtml(question.objective)}</div>` : ""}</div>
-          <div class="availability ${question.ready ? "" : "waiting"}">${question.r8 ? (question.overview ? "大問別対策" : "文字解説") : question.ready ? "塾生向け" : "解説準備中"}</div>
+          <div class="availability ${question.ready ? "" : "waiting"}">${question.r8 ? (question.overview ? "大問別対策" : "文字解説") : question.ready ? "解説資料" : "解説準備中"}</div>
           <button class="view-button" type="button" data-question="${index}" ${question.ready ? "" : "disabled"}>解説を見る</button>
         </article>`).join("")}</div>`;
     }
@@ -6430,21 +6415,21 @@
 
     function renderVideo() {
       const question = getQuestions(state.subjectId, state.sectionIndex)[state.questionIndex];
-      const embedUrl = youtubeEmbedUrl(question.videoUrl);
+      const embedUrl = ""; // Public source never contains member video URLs.
       const pointLabel = question.analysis ? "大問のポイント" : "この問題のポイント";
       const mistakeLabel = question.analysis ? "大問でよくある間違い" : "よくある間違い";
       setHeading(`${question.number}｜${question.unit}`, question.r8 ? (question.overview ? "大問の対策（設問別解説は準備中）" : "問題のポイントと文字解説") : "解説動画と問題のポイント");
       view.innerHTML = `<div class="video-layout" ${question.r8 ? 'style="grid-template-columns:1fr"' : ""}>
-        ${question.r8 && !embedUrl ? "" : `<div class="video-frame">
+        ${`<div class="video-frame">
           ${embedUrl
             ? `<iframe src="${embedUrl}" title="${escapeHtml(question.number + " " + question.unit)}の解説動画" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-            : `<div class="video-placeholder"><div><strong>解説動画</strong><small>この動画は塾生向け教材です</small></div></div>`}
+            : `<div class="video-placeholder"><div><strong>解説動画</strong><small>解説動画ページで動画を確認できます。</small><br><button class="view-button" type="button" data-member-library>解説動画ライブラリへ</button></div></div>`}
         </div>`}
         <dl class="video-facts">
           <div><dt>問題の概要</dt><dd>${formatFact(question.summary)}</dd></div>
           <div><dt>${pointLabel}</dt><dd>${formatFact(question.point)}</dd></div>
           <div><dt>${mistakeLabel}</dt><dd>${formatFact(question.mistake)}</dd></div>
-          <div><dt>解説動画の公開状況</dt><dd>${question.r8 && !embedUrl ? "動画未掲載" : question.ready ? "塾生向け" : "解説準備中"}</dd></div>
+          <div><dt>解説動画の公開状況</dt><dd>${question.r8 && !embedUrl ? "動画未掲載" : question.ready ? "解説資料" : "解説準備中"}</dd></div>
         </dl>
         ${question.r8 ? r8Materials(state.subjectId) : ""}
       </div>`;
@@ -6496,7 +6481,7 @@
           <article class="result-item">
             <div>
               <p class="result-path">${escapeHtml(getTypeLabel(item.typeId))} &gt; ${escapeHtml(item.year.label)}${item.round ? ` &gt; ${escapeHtml(item.round.label)}` : ""} &gt; ${escapeHtml(item.subject.label)} &gt; 大問${item.sectionIndex + 1} &gt; ${escapeHtml(item.question.number)}</p>
-              <p class="result-detail">${escapeHtml(item.question.unit)}／${item.question.r8 ? (item.question.overview ? "大問別対策" : "文字解説") : item.question.ready ? "塾生向け" : "解説準備中"}</p>
+              <p class="result-detail">${escapeHtml(item.question.unit)}／${item.question.r8 ? (item.question.overview ? "大問別対策" : "文字解説") : item.question.ready ? "解説資料" : "解説準備中"}</p>
             </div>
             <button class="plain-button" type="button" data-result="${index}">教材を開く</button>
           </article>`).join("")}</div>`;
@@ -6531,6 +6516,7 @@
     view.addEventListener("click", event => {
       const target = event.target.closest("button");
       if (!target) return;
+      if (target.hasAttribute("data-member-library")) { loginLink.click(); return; }
       if (target.dataset.year) {
         const typeId = target.dataset.type;
         setMode(typeId === "pre" ? "rounds" : "subjects", { typeId, yearId: target.dataset.year, roundId: null, subjectId: null, sectionIndex: null, questionIndex: null });
@@ -6596,6 +6582,8 @@
 
     document.getElementById("year").textContent = new Date().getFullYear();
     render();
+    window.addEventListener("member-library-change", () => { if (state.mode === "login") renderLogin(); });
+    if (new URLSearchParams(location.search).has("member")) loginLink.click();
   </script>
   <script>
     /* ===== 遊び心（マイクロインタラクション） ===== */
