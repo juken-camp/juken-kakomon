@@ -576,6 +576,14 @@
       background: #fff;
     }
 
+    .explanation-video { width: 100%; max-width: none; margin: 0 0 18px; min-width: 0; }
+    .explanation-video h3 { margin: 0 0 10px; color: var(--blue-dark); }
+    .explanation-video .login-form { max-width: 440px; }
+    .explanation-video .video-frame { max-width: 960px; margin-left: auto !important; margin-right: auto !important; }
+    .explanation-detail { grid-template-columns: minmax(0, 1fr); }
+    .explanation-detail > * { min-width: 0; }
+    .explanation-detail .video-facts { width:100%; }
+    .explanation-detail .video-placeholder { position: static; color: var(--muted); border: 2px solid var(--blue-soft); }
     .login-panel p { margin: 0 0 15px; font-size: .9rem; }
 
     .login-form { display: grid; gap: 11px; }
@@ -1291,7 +1299,7 @@
     <p>&copy; <span id="year"></span> JUKEN CAMP</p>
   </footer>
 
-  <script src="/member-library.js?v=4" defer></script>
+  <script src="/member-library.js?v=5" defer></script>
   <script>
     // Member videos are loaded from access-controlled database rows, not public source.
     const DATA = {
@@ -1303,6 +1311,8 @@
         { id: "r04", label: "令和4年度", ready: true },
         { id: "r03", label: "令和3年度", ready: true },
         { id: "r02", label: "令和2年度", ready: true },
+        { id: "h31", label: "平成31年度", ready: true, note: "数学・理科の解説動画" },
+        { id: "h30", label: "平成30年度", ready: true, note: "数学・理科の解説動画" },
         { id: "heisei", label: "平成の過去問", ready: true, note: "年度をまとめて掲載" }
       ],
       preYears: [
@@ -6224,21 +6234,27 @@
     }
     function getRound() { return DATA.preRounds.find(item => item.id === state.roundId); }
     function getSubject() { return DATA.subjects.find(item => item.id === state.subjectId); }
+    function isHistoricalVideoYear(yearId) { return ["h30","h31"].includes(yearId); }
+    function sectionLabel(subjectId, index, yearId = state.yearId, typeId = state.typeId) {
+      return typeId === "kakomon" && isHistoricalVideoYear(yearId) && subjectId === "rika" ? "全体" : `大問${index + 1}`;
+    }
     function getAnalysisDetail(subjectId, sectionIndex, context = {}) {
       const typeId = context.typeId ?? state.typeId;
       const yearId = context.yearId ?? state.yearId;
-      if (typeId !== "kakomon") return null;
+      if (typeId !== "kakomon" || isHistoricalVideoYear(yearId)) return null;
       return EXAM_ANALYSIS[yearId]?.[subjectId]?.[sectionIndex] || STANDARD_ANALYSIS[subjectId]?.[sectionIndex] || null;
     }
     function getSectionCount(subjectId, context = {}) {
       const typeId = context.typeId ?? state.typeId;
       const yearId = context.yearId ?? state.yearId;
+      if (typeId === "kakomon" && isHistoricalVideoYear(yearId)) return subjectId === "sugaku" ? 10 : subjectId === "rika" ? 1 : 0;
       const details = typeId === "kakomon" ? EXAM_ANALYSIS[yearId]?.[subjectId] || STANDARD_ANALYSIS[subjectId] : null;
       if (typeId === "kakomon" && subjectId === "sugaku" && ["r05","r06"].includes(yearId)) return 11;
       return details?.length || DATA.subjects.find(item => item.id === subjectId)?.sections || 0;
     }
     function getSectionTitle(subjectId, sectionIndex, context = {}) {
       const detail = getAnalysisDetail(subjectId, sectionIndex, context);
+      if ((context.typeId ?? state.typeId) === "kakomon" && isHistoricalVideoYear(context.yearId ?? state.yearId)) return subjectId === "rika" ? "年度全体の解説動画" : "解説動画";
       if (detail) return [detail.field, detail.title].filter(Boolean).join("｜");
       return (DATA.units[subjectId]?.[sectionIndex] || []).slice(0, 3).join("・") || "解説動画";
     }
@@ -6259,6 +6275,7 @@
           r8: (context.typeId ?? state.typeId) === "kakomon" && (context.yearId ?? state.yearId) === "r08"
         }));
       }
+      if ((context.typeId ?? state.typeId) === "kakomon" && (isHistoricalVideoYear(context.yearId ?? state.yearId) || (subjectId === "sugaku" && sectionIndex === 10))) return [{number: "解説", unit: "解説動画", ready: true, videoOnly: true}];
       const names = DATA.units[subjectId]?.[sectionIndex] || ["設問内容"];
       return names.map((unit, index) => ({
         number: `問${index + 1}`,
@@ -6305,8 +6322,8 @@
       if (year) parts.push({ label: year.label, mode: state.typeId === "pre" ? "rounds" : "subjects" });
       if (round) parts.push({ label: round.label, mode: "subjects" });
       if (subject) parts.push({ label: subject.label, mode: "sections" });
-      if (state.sectionIndex !== null) parts.push({ label: `大問${state.sectionIndex + 1}`, mode: "questions" });
-      if (state.questionIndex !== null && state.mode === "video") parts.push({ label: `問${state.questionIndex + 1}`, mode: "video" });
+      if (state.sectionIndex !== null) parts.push({ label: sectionLabel(state.subjectId, state.sectionIndex), mode: "questions" });
+      if (state.questionIndex !== null && state.mode === "video") parts.push({ label: getQuestions(state.subjectId, state.sectionIndex)[state.questionIndex]?.number || "解説", mode: "video" });
       if (state.mode === "search") parts.push({ label: "検索結果", mode: "search" });
 
       breadcrumb.innerHTML = parts.map((part, index) => {
@@ -6321,7 +6338,6 @@
     function renderYears() {
       setHeading("", "");
       view.innerHTML = `
-        <div class="notice" style="margin-bottom:18px;background:var(--blue-pale);border-color:var(--line)"><h3 style="color:var(--blue-dark)">解説動画ライブラリ</h3><p>共通パスワードで、年度・教科・大問ごとの解説動画を視聴できます。</p><button class="view-button" type="button" data-member-library style="margin-top:10px">動画一覧・ログイン</button></div>
         <section class="library-block" aria-labelledby="kakomon-heading">
           <div class="library-block-heading">
             <h3 id="kakomon-heading">過去問解説</h3>
@@ -6333,6 +6349,7 @@
               ${year.note ? `<span class="${year.ready ? "tile-note" : "status-label"}">${year.note}</span>` : ""}
             </button>`).join("")}</div>
         </section>
+        <div class="notice" style="margin:18px 0;background:var(--blue-pale);border-color:var(--line)"><h3 style="color:var(--blue-dark)">解説動画ライブラリ</h3><p>動画をまとめて探したいときはこちら。過去問解説の各大問からも視聴できます。</p><button class="view-button" type="button" data-member-library style="margin-top:10px">動画一覧・ログイン</button></div>
         <section class="library-block" aria-labelledby="pre-heading">
           <div class="library-block-heading">
             <h3 id="pre-heading">プレ入試解説</h3>
@@ -6369,18 +6386,18 @@
       }
       const prefix = state.typeId === "pre" ? `${year.label} ${getRound().label}` : year.label;
       setHeading(prefix, "");
-      view.innerHTML = `<div class="grid">${DATA.subjects.map(subject => `
+      view.innerHTML = `<div class="grid">${DATA.subjects.filter(subject => state.typeId !== "kakomon" || !isHistoricalVideoYear(state.yearId) || ["rika","sugaku"].includes(subject.id)).map(subject => `
         <button class="tile subject" type="button" data-subject="${subject.id}">
           <span class="tile-title">${subject.label}</span>
         </button>`).join("")}</div>`;
     }
 
     function sectionVideoMarkup() {
-      return state.typeId === "kakomon" ? '<section class="login-panel" style="margin-bottom:20px"><h3>解説動画</h3><div id="section-member-video"><p role="status">動画機能を読み込んでいます…</p></div></section>' : "";
+      return state.typeId === "kakomon" ? `<section class="login-panel explanation-video" aria-labelledby="section-video-title"><h3 id="section-video-title">解説動画${state.mode === "video" && sectionLabel(state.subjectId,state.sectionIndex) !== "全体" ? "（大問全体）" : ""}</h3><div id="section-member-video"><p role="status">動画機能を読み込んでいます…</p></div></section>` : "";
     }
     function renderScopedVideo(subjectOnly = false) {
       const panel = document.getElementById("section-member-video");
-      if (panel && window.memberLibrary) window.memberLibrary.render(panel, {year: getYear().label, subject: getSubject().label, section: subjectOnly ? null : state.sectionIndex + 1});
+      if (panel && window.memberLibrary) window.memberLibrary.render(panel, {year: getYear().label, subject: getSubject().label, section: subjectOnly ? null : sectionLabel(state.subjectId,state.sectionIndex) === "全体" ? "all" : state.sectionIndex + 1});
     }
     function renderSections() {
       const subject = getSubject();
@@ -6388,12 +6405,12 @@
       setHeading(`${context}｜${subject.label}`, "");
       const isHeisei = state.typeId === "kakomon" && state.yearId === "heisei";
       const isR8 = state.typeId === "kakomon" && state.yearId === "r08";
-      const guide = !isR8 && state.typeId === "kakomon" && STANDARD_ANALYSIS[subject.id]
+      const guide = !isR8 && state.typeId === "kakomon" && !isHistoricalVideoYear(state.yearId) && STANDARD_ANALYSIS[subject.id]
         ? `<p class="section-guide">国語・英語・数学は、直近の過去問傾向をもとにした定番構成です。年度ごとに出題順・配点・細かな内容は変わります。</p>`
         : "";
       view.innerHTML = `${isHeisei ? sectionVideoMarkup() + '<p class="section-guide">年度別の動画はタイトルから選択してください。下の大問は一般的な対策です。</p>' : ""}${guide}${isR8 ? r8Materials(subject.id) + (R8_PDFS[subject.id] ? '<p class="section-guide">大問別の対策を掲載しています。設問別の詳細解説は準備中です。</p>' : '') : ""}<div class="grid">${Array.from({ length: getSectionCount(subject.id) }, (_, index) => `
         <button class="tile section" type="button" data-section="${index}">
-          <span class="tile-title">大問${index + 1}</span>
+          <span class="tile-title">${sectionLabel(subject.id,index)}</span>
           <span class="tile-note">${escapeHtml(getSectionTitle(subject.id, index))}</span>
         </button>`).join("")}</div>`;
       if (isHeisei) renderScopedVideo(true);
@@ -6401,14 +6418,14 @@
 
     function renderQuestions() {
       const questions = getQuestions(state.subjectId, state.sectionIndex);
-      setHeading(`${getSubject().label}｜大問${state.sectionIndex + 1}`, getSectionTitle(state.subjectId, state.sectionIndex));
-      view.innerHTML = sectionVideoMarkup() + (state.typeId === "kakomon" && !getAnalysisDetail(state.subjectId,state.sectionIndex) ? '<p class="section-guide">文字解説は準備中です。</p>' : `<div class="question-list">${questions.map((question, index) => `
+      setHeading(`${getYear().label}｜${getSubject().label}｜${sectionLabel(state.subjectId,state.sectionIndex)}`, getSectionTitle(state.subjectId, state.sectionIndex));
+      view.innerHTML = sectionVideoMarkup() + `<div class="question-list">${questions.map((question, index) => `
         <article class="question-row">
           <div class="question-number">${escapeHtml(question.number)}</div>
           <div><div class="question-unit">${escapeHtml(question.unit)}</div>${question.objective ? `<div class="question-meta question-aim">${escapeHtml(question.objective)}</div>` : ""}</div>
-          <div class="availability ${question.ready ? "" : "waiting"}">${question.r8 ? (question.overview ? "大問別対策" : "文字解説") : question.ready ? "解説資料" : "解説準備中"}</div>
+          <div class="availability ${question.ready ? "" : "waiting"}">${question.videoOnly ? "動画解説" : question.r8 ? (question.overview ? "大問別対策" : "文字解説") : question.ready ? "解説資料" : "解説準備中"}</div>
           <button class="view-button" type="button" data-question="${index}" ${question.ready ? "" : "disabled"}>解説を見る</button>
-        </article>`).join("")}</div>`);
+        </article>`).join("")}</div>`;
       renderScopedVideo();
     }
 
@@ -6426,18 +6443,17 @@
 
     function renderVideo() {
       const question = getQuestions(state.subjectId, state.sectionIndex)[state.questionIndex];
-      const embedUrl = ""; // Public source never contains member video URLs.
       const pointLabel = question.analysis ? "大問のポイント" : "この問題のポイント";
       const mistakeLabel = question.analysis ? "大問でよくある間違い" : "よくある間違い";
-      setHeading(`${question.number}｜${question.unit}`, question.r8 ? (question.overview ? "大問の対策（設問別解説は準備中）" : "問題のポイントと文字解説") : "解説動画と問題のポイント");
-      view.innerHTML = `<div class="video-layout" ${question.r8 ? 'style="grid-template-columns:1fr"' : ""}>
+      setHeading(`${getYear().label}｜${getSubject().label}｜${sectionLabel(state.subjectId,state.sectionIndex)}`, question.videoOnly ? "解説動画" : `${question.number}｜${question.unit}${question.overview ? "（設問別解説は準備中）" : ""}`);
+      view.innerHTML = `<div class="video-layout explanation-detail">
         ${state.typeId === "kakomon" ? sectionVideoMarkup() : '<div class="video-placeholder">解説動画は準備中です。</div>'}
-        <dl class="video-facts">
+        ${question.videoOnly ? '<p class="section-guide">文字解説は準備中です。</p>' : `<dl class="video-facts">
           <div><dt>問題の概要</dt><dd>${formatFact(question.summary)}</dd></div>
           <div><dt>${pointLabel}</dt><dd>${formatFact(question.point)}</dd></div>
           <div><dt>${mistakeLabel}</dt><dd>${formatFact(question.mistake)}</dd></div>
           
-        </dl>
+        </dl>`}
         ${question.r8 ? r8Materials(state.subjectId) : ""}
       </div>`;
       renderScopedVideo();
@@ -6475,7 +6491,7 @@
       const words = query.split(/\s+/).filter(Boolean);
       const results = allSearchItems().filter(item => {
         const context = { typeId: item.typeId, yearId: item.year.id };
-        const text = [getTypeLabel(item.typeId), item.year.label, item.round?.label || "", item.subject.label, `大問${item.sectionIndex + 1}`, getSectionTitle(item.subject.id, item.sectionIndex, context), item.question.number, item.question.unit].join(" ").toLowerCase();
+        const text = [getTypeLabel(item.typeId), item.year.label, item.round?.label || "", item.subject.label, sectionLabel(item.subject.id,item.sectionIndex,item.year.id,item.typeId), getSectionTitle(item.subject.id, item.sectionIndex, context), item.question.number, item.question.unit].join(" ").toLowerCase();
         return words.every(word => text.includes(word));
       }).slice(0, 60);
 
@@ -6488,8 +6504,8 @@
         <div class="result-list">${results.map((item, index) => `
           <article class="result-item">
             <div>
-              <p class="result-path">${escapeHtml(getTypeLabel(item.typeId))} &gt; ${escapeHtml(item.year.label)}${item.round ? ` &gt; ${escapeHtml(item.round.label)}` : ""} &gt; ${escapeHtml(item.subject.label)} &gt; 大問${item.sectionIndex + 1} &gt; ${escapeHtml(item.question.number)}</p>
-              <p class="result-detail">${escapeHtml(item.question.unit)}／${item.question.r8 ? (item.question.overview ? "大問別対策" : "文字解説") : item.question.ready ? "解説資料" : "解説準備中"}</p>
+              <p class="result-path">${escapeHtml(getTypeLabel(item.typeId))} &gt; ${escapeHtml(item.year.label)}${item.round ? ` &gt; ${escapeHtml(item.round.label)}` : ""} &gt; ${escapeHtml(item.subject.label)} &gt; ${sectionLabel(item.subject.id,item.sectionIndex,item.year.id,item.typeId)} &gt; ${escapeHtml(item.question.number)}</p>
+              <p class="result-detail">${escapeHtml(item.question.unit)}／${item.question.videoOnly ? "動画解説" : item.question.r8 ? (item.question.overview ? "大問別対策" : "文字解説") : item.question.ready ? "解説資料" : "解説準備中"}</p>
             </div>
             <button class="plain-button" type="button" data-result="${index}">教材を開く</button>
           </article>`).join("")}</div>`;
