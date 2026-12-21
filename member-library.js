@@ -1,41 +1,50 @@
-/* Configure only a public Supabase URL and publishable key before production. */
+/* Shared password is validated on the server; only an expiring token is stored locally. */
 (() => {
   "use strict";
-  const config = { url: "https://poazmcaftdlneizhdzpe.supabase.co", key: "sb_publishable_HJ68mQUy6lMZRrbAZU5Crg__69oQE4n" };
-  const client = config.url && config.key && window.supabase ? window.supabase.createClient(config.url, config.key, { auth: { storageKey: "kakomon-member-session", flowType: "pkce", persistSession: true } }) : null;
-  let session = null, initialized = !client, generation = 0;
+  const endpoint = "https://poazmcaftdlneizhdzpe.supabase.co/functions/v1/kakomon-unlock";
+  const storageKey = "kakomon-access-token-v1";
+  let token = null, generation = 0;
+  try { token = localStorage.getItem(storageKey); } catch (_) {}
+  function remember(value) { token=value; try { if(value) localStorage.setItem(storageKey,value); else localStorage.removeItem(storageKey); } catch(_) {} }
+  async function access(body) {
+    try {
+      const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});
+      return await res.json();
+    } catch(_) {return {status:"unavailable"};}
+  }
   const notify = () => window.dispatchEvent(new Event("member-library-change"));
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
   const button = (text, fn, className = "view-button") => { const b = el("button", text, className); b.type = "button"; b.addEventListener("click", fn); return b; };
   const status = (panel, message) => { const p = el("p", message); p.setAttribute("role", "status"); panel.append(p); return p; };
-  const redirectTo = location.origin + "/?member=1";
   async function render(panel) {
     if (!panel) return;
-    const version = ++generation;
+    const version=++generation;
     panel.replaceChildren();
-    if (!client) { status(panel, "会員機能は公開準備中です。"); return; }
-    if (!initialized) { status(panel, "ログイン状態を確認しています…"); return; }
-    if (!session) {
-      status(panel, "無料会員登録・ログインで、解説動画をまとめて視聴できます。");
-      const login = button("Googleでログイン", async () => {
-        login.disabled = true;
-        try {
-          const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
-          if (error) throw error;
-        } catch (_) { login.disabled = false; status(panel, "ログインできませんでした。時間をおいて再試行してください。"); }
+    function promptPassword(message) {
+      panel.replaceChildren();
+      status(panel,"教室から案内された共通パスワードを入力すると、すべての掲載動画を視聴できます。");
+      const form=el("form","","login-form");
+      const label=el("label","共通パスワード");
+      label.htmlFor="kakomonPassword";
+      const input=document.createElement("input");
+      input.id="kakomonPassword"; input.type="password"; input.required=true; input.autocomplete="current-password"; input.maxLength=100;
+      const submit=el("button","解説動画を見る","view-button");
+      submit.type="submit";
+      form.append(label,input,submit);
+      const feedback=status(form,message||"");
+      form.addEventListener("submit",async event=>{
+        event.preventDefault(); submit.disabled=true; feedback.textContent="確認中…";
+        const result=await access({password:input.value}); input.value="";
+        if(version!==generation||!panel.isConnected)return;
+        if(result.status==="ok"&&result.token){remember(result.token); showVideos(result.videos);return;}
+        submit.disabled=false;
+        feedback.textContent=result.status==="rate_limited"?"入力回数が多いため、1分後に再試行してください。":result.status==="denied"?"パスワードが違います。":"接続できませんでした。時間をおいて再試行してください。";
       });
-      panel.append(login);
-      return;
+      panel.append(form);
     }
-    panel.append(button("ログアウト", async () => {
-      const { error } = await client.auth.signOut({ scope: "local" });
-      if (error) status(panel, "ログアウトできませんでした。再試行してください。");
-    }, "plain-button"));
-    const loading = status(panel, "動画を読み込んでいます…");
-    const { data, error } = await client.from("kakomon_member_videos").select("id,title,kind,youtube_id,year_label,subject_label,section_label").order("sort_order");
-    if (version !== generation || !panel.isConnected || !session) return;
-    loading.remove();
-    if (error) { status(panel, "動画を取得できませんでした。再試行してください。"); panel.append(button("再試行", () => render(panel))); return; }
+    function showVideos(data) {
+      panel.replaceChildren();
+      panel.append(button("ログアウト",()=>{remember(null);render(panel);},"plain-button"));
     const entries = (data || []).filter(v => v.kind === "playlist" ? /^[A-Za-z0-9_-]{10,100}$/.test(v.youtube_id) : /^[A-Za-z0-9_-]{11}$/.test(v.youtube_id));
     if (!entries.length) { status(panel, "現在、動画は掲載準備中です。"); return; }
     const list = el("div", "", "question-list");
@@ -67,11 +76,15 @@
     panel.append(heading, frame, filter, list);
     filter.addEventListener("input", draw);
     draw(); pick(entries[0]);
+    }
+    if(!token){promptPassword();return;}
+    status(panel,"視聴許可を確認しています…");
+    const result=await access({token});
+    if(version!==generation||!panel.isConnected)return;
+    if(result.status==="ok"){showVideos(result.videos);return;}
+    if(result.status==="denied"){remember(null);promptPassword("再度パスワードを入力してください。");return;}
+    panel.replaceChildren(); status(panel,"接続できませんでした。"); panel.append(button("再試行",()=>render(panel)));
   }
   window.memberLibrary = { render };
-  if (client) client.auth.onAuthStateChange((_event, next) => {
-    session = next; initialized = true;
-    setTimeout(notify, 0);
-  });
   notify();
 })();
