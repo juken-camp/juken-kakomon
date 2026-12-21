@@ -1,4 +1,4 @@
-const CACHE_NAME = "kakomon-library-v4";
+const CACHE_NAME = "kakomon-library-v5";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
