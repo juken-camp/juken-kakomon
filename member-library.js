@@ -16,7 +16,7 @@
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
   const button = (text, fn, className = "view-button") => { const b = el("button", text, className); b.type = "button"; b.addEventListener("click", fn); return b; };
   const status = (panel, message) => { const p = el("p", message); p.setAttribute("role", "status"); panel.append(p); return p; };
-  async function render(panel) {
+  async function render(panel, scope = null) {
     if (!panel) return;
     const version=++generation;
     panel.replaceChildren();
@@ -44,9 +44,9 @@
     }
     function showVideos(data) {
       panel.replaceChildren();
-      panel.append(button("ログアウト",()=>{remember(null);render(panel);},"plain-button"));
-    const entries = (data || []).filter(v => v.kind === "playlist" ? /^[A-Za-z0-9_-]{10,100}$/.test(v.youtube_id) : /^[A-Za-z0-9_-]{11}$/.test(v.youtube_id));
-    if (!entries.length) { status(panel, "現在、動画は掲載準備中です。"); return; }
+      panel.append(button("ログアウト",()=>{remember(null);render(panel,scope);},"plain-button"));
+    const entries = matchingVideos(data, scope);
+    if (!entries.length) { status(panel, scope ? "該当する解説動画はまだ掲載されていません。" : "現在、動画は掲載準備中です。"); return; }
     const list = el("div", "", "question-list");
     const frame = el("div", "", "video-frame");
     frame.style.margin = "16px 0";
@@ -59,21 +59,23 @@
     const heading = el("h3");
     const pick = entry => {
       heading.textContent = entry.title;
-      player.src = entry.kind === "playlist" ? "https://www.youtube-nocookie.com/embed/videoseries?list=" + encodeURIComponent(entry.youtube_id) : "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(entry.youtube_id);
+      player.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(entry.youtube_id);
     };
     const filter = document.createElement("input");
     filter.type = "search"; filter.placeholder = "年度・教科・動画名で絞り込む"; filter.setAttribute("aria-label", filter.placeholder);
     filter.style.cssText = "width:100%;min-height:44px;padding:8px;border:2px solid var(--line);border-radius:3px";
     function draw() {
       list.replaceChildren();
-      const q = filter.value.trim().toLowerCase();
-      entries.filter(v => [v.title,v.year_label,v.subject_label,v.section_label].join(" ").toLowerCase().includes(q)).forEach(entry => {
-        const b = button([entry.year_label,entry.subject_label,entry.section_label,entry.title].filter(Boolean).join("｜"), () => { pick(entry); frame.scrollIntoView({block:"center"}); }, "plain-button");
+      const q = filter.value.trim().normalize("NFKC").toLowerCase();
+      entries.filter(v => [v.title,v.year_label,v.subject_label,v.section_label].join(" ").normalize("NFKC").toLowerCase().includes(q)).forEach(entry => {
+        const b = button(entry.title, () => { pick(entry); frame.scrollIntoView({block:"center"}); }, "plain-button");
         list.append(b);
       });
       if (!list.children.length) status(list,"該当する動画がありません。");
     }
-    panel.append(heading, frame, filter, list);
+    panel.append(heading, frame);
+    if (!scope || scope.section == null) panel.append(filter, list);
+    else if (entries.length > 1) panel.append(list);
     filter.addEventListener("input", draw);
     draw(); pick(entries[0]);
     }
@@ -83,7 +85,31 @@
     if(version!==generation||!panel.isConnected)return;
     if(result.status==="ok"){showVideos(result.videos);return;}
     if(result.status==="denied"){remember(null);promptPassword("再度パスワードを入力してください。");return;}
-    panel.replaceChildren(); status(panel,"接続できませんでした。"); panel.append(button("再試行",()=>render(panel)));
+    panel.replaceChildren(); status(panel,"接続できませんでした。"); panel.append(button("再試行",()=>render(panel,scope)));
+  }
+  // Circled numbers are parsed individually, before compatibility normalization
+  // (e.g. ①② means sections 1 and 2, not section 12).
+  function matchingVideos(data, scope) {
+    const entries = (data || []).filter(v => v.kind === "video" && /^[A-Za-z0-9_-]{11}$/.test(v.youtube_id));
+    if (!scope) return entries;
+    const normalize = v => String(v || "").normalize("NFKC").replace(/\s+/g, "");
+    return entries.filter(v => {
+      if (normalize(v.subject_label) !== normalize(scope.subject)) return false;
+      const year = normalize(scope.year), videoYear = normalize(v.year_label);
+      if (videoYear === "令和7年度〜平成26年度" && scope.subject === "国語") {
+        if (year === "平成の過去問") return scope.section == null;
+        const writingSection = year === "令和4年度" ? 4 : 5;
+        return /^令和[2-7]年度$/.test(year) && scope.section === writingSection;
+      }
+      if (year === "平成の過去問") {
+        if (!/^平成\d+年度$/.test(videoYear)) return false;
+      } else if (videoYear !== year) return false;
+      if (scope.section == null) return true;
+      const labels = String(v.section_label || "");
+      const numbers = Array.from(labels.matchAll(/[①-⑳]/g), match => match[0].charCodeAt(0) - 0x245f);
+      if (/[〜～]/.test(labels) && numbers.length === 2) return scope.section >= numbers[0] && scope.section <= numbers[1];
+      return numbers.includes(scope.section);
+    });
   }
   window.memberLibrary = { render };
   notify();
