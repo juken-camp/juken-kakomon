@@ -37,7 +37,7 @@
   <meta property="og:image:alt" content="沖縄県立高校入試 過去問解説ライブラリ">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="沖縄県立高校入試 過去問・プレ入試解説ライブラリ">
-  <meta name="twitter:description" content="年度・教科・問題別に探せる教材サイトです。解説動画は無料会員向けです。">
+  <meta name="twitter:description" content="年度・教科・問題別に探せる教材サイトです。解説動画はパスワード保護です。">
   <meta name="twitter:image" content="https://juken-kakomon.online/ogp.png">
 
   <script type="application/ld+json">
@@ -1220,7 +1220,7 @@
         </a>
       </h1>
       <p class="operator">JUKEN CAMP 中3専門個別指導 港川教室</p>
-      <a class="login-link" href="#login" id="loginLink">ログイン</a>
+      <a class="login-link" href="#login" id="loginLink">動画を見る</a>
     </div>
   </header>
 
@@ -1256,7 +1256,7 @@
 
     <aside class="student-info" aria-labelledby="student-info-title">
       <h2 id="student-info-title">教材の利用について</h2>
-      <p>このサイトは、JUKEN CAMP 港川教室が制作した教材です。掲載中の解説動画は無料会員がご利用いただけます。</p>
+      <p>このサイトは、JUKEN CAMP 港川教室が制作した教材です。掲載中の解説動画は共通パスワードでご利用いただけます。</p>
       <a class="contact-link" href="https://www.juken-camp.online/minatogawa-class">教室へのお問い合わせ</a>
     </aside>
 
@@ -1291,7 +1291,6 @@
     <p>&copy; <span id="year"></span> JUKEN CAMP</p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="/member-library.js" defer></script>
   <script>
     // Member videos are loaded from access-controlled database rows, not public source.
@@ -6321,7 +6320,7 @@
     function renderYears() {
       setHeading("", "");
       view.innerHTML = `
-        <div class="notice" style="margin-bottom:18px;background:var(--blue-pale);border-color:var(--line)"><h3 style="color:var(--blue-dark)">解説動画ライブラリ</h3><p>無料会員登録で、まとめて解説動画を視聴できます。</p><button class="view-button" type="button" data-member-library style="margin-top:10px">解説動画を見る</button></div>
+        <div class="notice" style="margin-bottom:18px;background:var(--blue-pale);border-color:var(--line)"><h3 style="color:var(--blue-dark)">解説動画ライブラリ</h3><p>共通パスワードを入力すると、まとめて解説動画を視聴できます。</p><button class="view-button" type="button" data-member-library style="margin-top:10px">解説動画を見る</button></div>
         <section class="library-block" aria-labelledby="kakomon-heading">
           <div class="library-block-heading">
             <h3 id="kakomon-heading">過去問解説</h3>
@@ -6346,7 +6345,7 @@
     }
 
     function renderLogin() {
-      setHeading("解説動画ライブラリ", "無料会員");
+      setHeading("解説動画ライブラリ", "共通パスワード");
       view.innerHTML = '<div id="member-library-panel" class="login-panel"><p role="status">会員機能を読み込んでいます…</p></div>';
       if (window.memberLibrary) window.memberLibrary.render(document.getElementById("member-library-panel"));
     }
@@ -6397,7 +6396,7 @@
         <article class="question-row">
           <div class="question-number">${escapeHtml(question.number)}</div>
           <div><div class="question-unit">${escapeHtml(question.unit)}</div>${question.objective ? `<div class="question-meta question-aim">${escapeHtml(question.objective)}</div>` : ""}</div>
-          <div class="availability ${question.ready ? "" : "waiting"}">${question.r8 ? (question.overview ? "大問別対策" : "文字解説") : question.ready ? "会員向け" : "解説準備中"}</div>
+          <div class="availability ${question.ready ? "" : "waiting"}">${question.r8 ? (question.overview ? "大問別対策" : "文字解説") : question.ready ? "解説資料" : "解説準備中"}</div>
           <button class="view-button" type="button" data-question="${index}" ${question.ready ? "" : "disabled"}>解説を見る</button>
         </article>`).join("")}</div>`;
     }
@@ -6424,13 +6423,13 @@
         ${`<div class="video-frame">
           ${embedUrl
             ? `<iframe src="${embedUrl}" title="${escapeHtml(question.number + " " + question.unit)}の解説動画" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-            : `<div class="video-placeholder"><div><strong>解説動画</strong><small>会員専用ページで動画を確認できます。</small><br><button class="view-button" type="button" data-member-library>解説動画ライブラリへ</button></div></div>`}
+            : `<div class="video-placeholder"><div><strong>解説動画</strong><small>解説動画ページで動画を確認できます。</small><br><button class="view-button" type="button" data-member-library>解説動画ライブラリへ</button></div></div>`}
         </div>`}
         <dl class="video-facts">
           <div><dt>問題の概要</dt><dd>${formatFact(question.summary)}</dd></div>
           <div><dt>${pointLabel}</dt><dd>${formatFact(question.point)}</dd></div>
           <div><dt>${mistakeLabel}</dt><dd>${formatFact(question.mistake)}</dd></div>
-          <div><dt>解説動画の公開状況</dt><dd>${question.r8 && !embedUrl ? "動画未掲載" : question.ready ? "会員向け" : "解説準備中"}</dd></div>
+          <div><dt>解説動画の公開状況</dt><dd>${question.r8 && !embedUrl ? "動画未掲載" : question.ready ? "解説資料" : "解説準備中"}</dd></div>
         </dl>
         ${question.r8 ? r8Materials(state.subjectId) : ""}
       </div>`;
@@ -6482,7 +6481,7 @@
           <article class="result-item">
             <div>
               <p class="result-path">${escapeHtml(getTypeLabel(item.typeId))} &gt; ${escapeHtml(item.year.label)}${item.round ? ` &gt; ${escapeHtml(item.round.label)}` : ""} &gt; ${escapeHtml(item.subject.label)} &gt; 大問${item.sectionIndex + 1} &gt; ${escapeHtml(item.question.number)}</p>
-              <p class="result-detail">${escapeHtml(item.question.unit)}／${item.question.r8 ? (item.question.overview ? "大問別対策" : "文字解説") : item.question.ready ? "会員向け" : "解説準備中"}</p>
+              <p class="result-detail">${escapeHtml(item.question.unit)}／${item.question.r8 ? (item.question.overview ? "大問別対策" : "文字解説") : item.question.ready ? "解説資料" : "解説準備中"}</p>
             </div>
             <button class="plain-button" type="button" data-result="${index}">教材を開く</button>
           </article>`).join("")}</div>`;
